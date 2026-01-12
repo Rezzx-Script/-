@@ -22,7 +22,7 @@ local function showNotification()
     notifFrame.Parent = notifGui
     
     local notifText = Instance.new("TextLabel")
-    notifText.Text = "JANGAN DIJUAL ATAU DIKLAIM SEBAGAI BUATAN SENDIRI!\nUsn pembuat script: Rezz_8890"
+    notifText.Text = "JANGAN DIJUAL ATAU DIKLAIM SEBAGAI BUATAN SENDIRI!\ntiktok pembuat script: reza_ajh_"
     notifText.Size = UDim2.new(1, 0, 1, 0)
     notifText.BackgroundTransparency = 1
     notifText.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -137,6 +137,58 @@ local function createGUI()
     end)
 end
 
+local ProximityPromptHoldDuration = 0.000000001 -- how long it will take to activate ProximityPrompt
+local ChangedObjects = {}
+
+local function isCollectPrompt(proximityPrompt)
+    local actionText = string.lower(proximityPrompt.ActionText or "")
+    local objectText = string.lower(proximityPrompt.ObjectText or "")
+    
+    local collectKeywords = {
+        "ambil", "take", "collect", "pick up", "dapatkan",
+        "grab"
+    }
+    
+    for _, keyword in ipairs(collectKeywords) do
+        if actionText:find(keyword) or objectText:find(keyword) then
+            return true
+        end
+    end
+    
+    local parentName = string.lower(proximityPrompt.Parent and proximityPrompt.Parent.Name or "")
+    local parentKeywords = {
+        "item", "resource", "material", "loot", "drop",
+        "reward", "box", "chest", "crate", "barrel"
+    }
+    
+    for _, keyword in ipairs(parentKeywords) do
+        if parentName:find(keyword) then
+            return true
+        end
+    end
+    
+    return false
+end
+
+for _, ProximityObject in pairs(workspace:GetDescendants()) do
+    if ProximityObject:IsA("ProximityPrompt") then
+        if isCollectPrompt(ProximityObject) then
+            ChangedObjects[ProximityObject] = ProximityObject.HoldDuration
+            ProximityObject.HoldDuration = ProximityPromptHoldDuration
+        end
+    end
+end
+
+workspace.DescendantAdded:Connect(function(descendant)
+    if descendant:IsA("ProximityPrompt") then
+        task.wait(0.1) -- Wait a bit for properties to be set
+        if isCollectPrompt(descendant) then
+            ChangedObjects[descendant] = descendant.HoldDuration
+            descendant.HoldDuration = ProximityPromptHoldDuration
+        end
+    end
+end)
+
 showNotification()
 createGUI()
 
@@ -144,11 +196,3 @@ LocalPlayer.CharacterAdded:Connect(function()
     task.wait(1)
     createGUI()
 end)
-
-print("==========================================")
-print("TELEPORT SCRIPT BY Rezz_8890")
-print("JANGAN DIJUAL ATAU DIKLAIM SEBAGAI BUATAN SENDIRI!")
-print("TP CALESTIAL: " .. tostring(LOCATIONS["TP CALESTIAL"]))
-print("TP SECRET: " .. tostring(LOCATIONS["TP SECRET"]))
-print("TP BASE: " .. tostring(LOCATIONS["TP BASE"]))
-print("==========================================")
