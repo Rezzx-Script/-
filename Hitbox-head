@@ -1,0 +1,297 @@
+local v0=game:GetService("Players");
+
+local v1=game:GetService("RunService");
+
+local v2=v0.LocalPlayer;
+
+local v3=game:GetService("TweenService");
+
+local v4=Instance.new("ScreenGui");
+
+local v5=Instance.new("Frame");
+
+local v6=Instance.new("UICorner");
+
+local v7=Instance.new("TextBox");
+
+local v8=Instance.new("UICorner");
+
+local v9=Instance.new("TextButton");
+
+local v10=Instance.new("UICorner");
+
+local v11=Instance.new("TextButton");
+
+local v12=Instance.new("UICorner");
+
+local v13=false;
+
+v4.Parent=game.CoreGui;
+
+v5.Parent=v4;
+
+v7.Parent=v5;
+
+v9.Parent=v5;
+
+v11.Parent=v5;
+
+v6.Parent=v5;
+
+v8.Parent=v7;
+
+v10.Parent=v9;
+
+v12.Parent=v11;
+
+v5.Size=UDim2.new(0,160,0,110);
+
+v5.Position=UDim2.new(0.5, -80,0.5, -55);
+
+v5.BackgroundColor3=Color3.fromRGB(50,50,50);
+
+v5.BorderSizePixel=0;
+
+v5.Active=true;
+
+v5.Draggable=true;
+
+v5.ClipsDescendants=true;
+
+v5.BackgroundTransparency=0.2;
+
+v5.Visible=true;
+
+v6.CornerRadius=UDim.new(0,10);
+
+v11.Size=UDim2.new(0,160,0,20);
+
+v11.Position=UDim2.new(0,0,0,0);
+
+v11.Text="▼";
+
+v11.BackgroundColor3=Color3.fromRGB(80,80,80);
+
+v11.TextColor3=Color3.fromRGB(255,255,255);
+
+v12.CornerRadius=UDim.new(0,10);
+
+v7.Size=UDim2.new(0,140,0,25);
+
+v7.Position=UDim2.new(0,10,0,25);
+
+v7.Text="5";
+
+v7.BackgroundColor3=Color3.fromRGB(70,70,70);
+
+v7.TextColor3=Color3.fromRGB(255,255,255);
+
+v8.CornerRadius=UDim.new(0,10);
+
+v9.Size=UDim2.new(0,140,0,25);
+
+v9.Position=UDim2.new(0,10,0,55);
+
+v9.Text="OFF";
+
+v9.BackgroundColor3=Color3.fromRGB(80,80,80);
+
+v9.TextColor3=Color3.fromRGB(255,255,255);
+
+v10.CornerRadius=UDim.new(0,10);
+
+_G.HeadSize=tonumber(v7.Text) or 5;
+
+_G.Disabled=false; -- Default false (nonaktif saat pertama)
+
+local playerOriginalProps = {}
+
+v7.FocusLost:Connect(function()
+
+    local v56=tonumber(v7.Text);
+
+    if v56 then
+
+        _G.HeadSize=v56;
+
+    else
+
+        v7.Text=tostring(_G.HeadSize);
+
+    end
+
+end);
+
+v9.MouseButton1Click:Connect(function()
+
+    _G.Disabled = not _G.Disabled;
+
+    v9.Text = _G.Disabled and "ON" or "OFF";
+
+    
+
+    if not _G.Disabled then
+
+        for i, v in next, v0:GetPlayers() do
+
+            if v.Name ~= v2.Name then
+
+                pcall(function()
+
+                    if v.Character and v.Character:FindFirstChild("Head") and playerOriginalProps[v] then
+
+                        local head = v.Character.Head
+
+                        local original = playerOriginalProps[v]
+
+                        
+
+                        head.Size = original.size
+
+                        head.Transparency = original.transparency
+
+                        head.CanCollide = original.canCollide
+
+                        head.Massless = original.massless
+
+                        head.Material = original.material
+
+                        head.Color = original.color
+
+                    end
+
+                end)
+
+            end
+
+        end
+
+    end
+
+end);
+
+v11.MouseButton1Click:Connect(function()
+
+    v13 = not v13;
+
+    local v59 = (v13 and UDim2.new(0,160,0,20)) or UDim2.new(0,160,0,110);
+
+    local v60 = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
+
+    local v61 = v3:Create(v5, v60, {Size = v59});
+
+    v61:Play();
+
+    v11.Text = (v13 and "▲") or "▼";
+
+end);
+
+v1.RenderStepped:Connect(function()
+
+    if _G.Disabled then
+
+        for i,v in next, v0:GetPlayers() do
+
+            if v.Name ~= v2.Name then
+
+                pcall(function()
+
+                    if v.Character and v.Character:FindFirstChild("Head") then
+
+                        local head = v.Character.Head
+
+                        
+
+                        if not playerOriginalProps[v] then
+
+                            playerOriginalProps[v] = {
+
+                                size = head.Size,
+
+                                transparency = head.Transparency,
+
+                                color = head.Color,
+
+                                canCollide = head.CanCollide,
+
+                                massless = head.Massless,
+
+                                material = head.Material
+
+                            }
+
+                        end
+
+                        
+
+                        head.Size = Vector3.new(_G.HeadSize, _G.HeadSize, _G.HeadSize)
+
+                        head.Transparency = 0.9
+
+                        head.Color = Color3.fromRGB(255, 255, 255)
+
+                        head.Material = Enum.Material.Neon
+
+                        head.CanCollide = false
+
+                        head.Massless = true
+
+                    end
+
+                end)
+
+            end
+
+        end
+
+    else
+
+        for i, v in next, v0:GetPlayers() do
+
+            if v.Name ~= v2.Name then
+
+                pcall(function()
+
+                    if v.Character and v.Character:FindFirstChild("Head") and playerOriginalProps[v] then
+
+                        local head = v.Character.Head
+
+                        local original = playerOriginalProps[v]
+
+                        
+
+                        head.Size = original.size
+
+                        head.Transparency = original.transparency
+
+                        head.Color = original.color
+
+                        head.CanCollide = original.canCollide
+
+                        head.Massless = original.massless
+
+                        head.Material = original.material
+
+                    end
+
+                end)
+
+            end
+
+        end
+
+    end
+
+end)
+
+v0.PlayerRemoving:Connect(function(player)
+
+    playerOriginalProps[player] = nil
+
+end)
+
+while true do
+
+    wait(1);
+
+end
